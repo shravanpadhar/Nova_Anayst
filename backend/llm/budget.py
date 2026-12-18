@@ -8,8 +8,8 @@ from collections import deque
 from ..config import get_settings
 
 DEFAULTS = {
-    "gemini:gemini-3.5-flash": {"rpm": 5},
-    "gemini:gemini-3.1-flash-lite": {"rpm": 15},
+    "gemini:gemini-flash-latest": {"rpm": 5},
+    "gemini:gemini-3.5-flash-lite": {"rpm": 15},
     "gemini:*": {"rpm": 5},
     "groq:*": {"rpm": 30, "rpd": 1000},
     "openrouter:*": {"rpm": 20, "rpd": 50},
@@ -24,6 +24,7 @@ class Budget:
         self.lock = threading.Lock()
 
     def limit(self, provider: str, model: str) -> dict:
+        model = model.split("@", 1)[0]
         return self.limits.get(f"{provider}:{model}") or self.limits.get(f"{provider}:*") or {}
 
     def _prune(self, key: str, now: float) -> None:

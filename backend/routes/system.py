@@ -46,7 +46,7 @@ def byok_check(request: Request):
     if not key:
         raise NovaError("UPLOAD_INVALID", "Send your key in the X-User-Gemini-Key header.")
     gw = gateway.LLMGateway(byok=key)
-    model = next((m for p, m in gw.chain("fast") if p == "gemini-byok"), "gemini-3.1-flash-lite")
+    model = next((m for p, m in gw.chain("fast") if p == "gemini-byok"), "gemini-3.5-flash-lite")
     try:
         text, usage = gw._call(PROVIDERS["gemini"], "gemini-byok", model, key, [
             {"role": "system", "content": 'Reply with JSON only: {"ok": true}'},

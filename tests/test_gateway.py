@@ -121,3 +121,34 @@ def test_extract_json():
     assert extract_json('```json\n{"a": [1,2]}\n```') == {"a": [1, 2]}
     with pytest.raises(ValueError):
         extract_json("nothing here")
+
+
+@respx.mock
+def test_effort_suffix_sets_reasoning_effort(keys):
+    import json as _json
+    route = respx.post(GROQ).mock(return_value=ok())
+    gw = LLMGateway(chain_override={"smart": [("groq", "openai/gpt-oss-120b@low")]})
+    gw.complete_json("smart", "s", "u", Out, node="planner")
+    sent = _json.loads(route.calls[0].request.content)
+    assert sent["model"] == "openai/gpt-oss-120b" and sent["reasoning_effort"] == "low"
+
+
+@respx.mock
+def test_strict_json_failure_retries_without_response_format(keys):
+    import json as _json
+    route = respx.post(GEM).mock(side_effect=[
+        httpx.Response(400, json={"error": {"message": "Failed to validate JSON.", "code": "json_validate_failed"}}),
+        ok()])
+    out, _ = call()
+    assert out.answer == "hi"
+    assert "response_format" not in _json.loads(route.calls[1].request.content)
+
+
+@respx.mock
+def test_timeout_fails_over_and_cools_down(keys):
+    gem = respx.post(GEM).mock(side_effect=httpx.ReadTimeout("slow"))
+    respx.post(GROQ).mock(return_value=ok())
+    _, usage = call()
+    assert usage["provider"] == "groq"
+    call()
+    assert gem.call_count == 1  # no retry, and skipped while cooling down

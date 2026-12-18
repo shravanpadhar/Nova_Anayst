@@ -120,7 +120,7 @@ class LLMGateway:
             return list(self.chain_override.get(tier, []))
         chain = get_settings().chain(tier)
         if self.byok:
-            gem = [c for c in chain if c[0] == "gemini"] or [("gemini", "gemini-3.1-flash-lite")]
+            gem = [c for c in chain if c[0] == "gemini"] or [("gemini", "gemini-3.5-flash-lite")]
             chain = [("gemini-byok", gem[0][1])] + chain
         return chain
 
@@ -187,8 +187,12 @@ class LLMGateway:
 
     def _call(self, provider, pname, model, key, messages, node, is_last) -> tuple[str, dict]:
         ck = f"{pname}:{model}"
-        body: dict[str, Any] = {"model": model, "messages": messages, "temperature": 0.1,
+        # "model@effort" in LLM_CHAIN_* sets reasoning_effort for thinking models (e.g. gpt-oss@low).
+        api_model, _, effort = model.partition("@")
+        body: dict[str, Any] = {"model": api_model, "messages": messages, "temperature": 0.1,
                                 "max_tokens": MAX_TOKENS.get(node, 800)}
+        if effort:
+            body["reasoning_effort"] = effort
         if provider.json_mode and ck not in _no_json_mode:
             body["response_format"] = {"type": "json_object"}
         url = f"{provider.base_url}/chat/completions"
@@ -200,7 +204,10 @@ class LLMGateway:
                 budget().record(pname, model)
             try:
                 resp = self.client.post(url, headers=provider.headers(key), json=body, timeout=TIMEOUT_S)
-            except (httpx.TimeoutException, httpx.TransportError) as e:
+            except httpx.TimeoutException as e:
+                # a slow model fails over at once (and cools down) instead of burning another 25 s on a retry
+                raise _ProviderFailed("timeout", detail=type(e).__name__) from e
+            except httpx.TransportError as e:
                 if attempts_5xx == 0:
                     attempts_5xx += 1
                     time.sleep(1)
@@ -217,7 +224,12 @@ class LLMGateway:
                          "completion_tokens": int(u.get("completion_tokens") or 0), "ms": ms}
                 self.calls.append({"node": node, **usage})
                 return text, usage
-            if status == 400 and "response_format" in body and "response_format" in resp.text.lower():
+            low = resp.text.lower() if status == 400 else ""
+            if status == 400 and "response_format" in body and (
+                    "failed to validate json" in low or "json_validate_failed" in low):
+                body.pop("response_format", None)  # model produced invalid JSON in strict mode: retry once in plain mode
+                continue
+            if status == 400 and "response_format" in body and "response_format" in low:
                 _no_json_mode.add(ck)
                 body.pop("response_format", None)
                 continue
@@ -242,7 +254,7 @@ class LLMGateway:
     def _note_error(ck: str, e: _ProviderFailed) -> None:
         now = time.time()
         with _state_lock:
-            if e.kind == "rate_limited":
+            if e.kind in ("rate_limited", "timeout"):
                 _circuit[ck] = now + CIRCUIT_429_S
             elif e.kind == "unhealthy":
                 _unhealthy[ck] = now + UNHEALTHY_S

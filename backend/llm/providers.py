@@ -36,5 +36,6 @@ PROVIDERS: dict[str, Provider] = {
     "openrouter": Provider("openrouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", label="OpenRouter"),
 }
 
-MAX_TOKENS = {"planner": 700, "executor": 500, "critic": 400, "reporter": 1400, "cleaner": 800, "policy": 600,
-              "dashboard": 1400, "questions": 400, "ping": 50}
+# Reasoning tokens count toward max_tokens on thinking models, so leave headroom.
+MAX_TOKENS = {"planner": 1500, "executor": 1000, "critic": 800, "reporter": 2500, "cleaner": 1200, "policy": 1000,
+              "dashboard": 2000, "questions": 800, "ping": 400}

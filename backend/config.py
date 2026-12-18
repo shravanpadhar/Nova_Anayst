@@ -19,8 +19,8 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     openrouter_api_key: str = ""
     openrouter_free_model: str = ""
-    llm_chain_smart: str = "gemini:gemini-3.5-flash,groq:openai/gpt-oss-120b,openrouter:$OPENROUTER_FREE_MODEL"
-    llm_chain_fast: str = "gemini:gemini-3.1-flash-lite,groq:llama-3.1-8b-instant,openrouter:$OPENROUTER_FREE_MODEL"
+    llm_chain_smart: str = "groq:openai/gpt-oss-120b@medium,gemini:gemini-flash-latest@low,openrouter:$OPENROUTER_FREE_MODEL"
+    llm_chain_fast: str = "gemini:gemini-3.5-flash-lite,groq:openai/gpt-oss-20b@low,openrouter:$OPENROUTER_FREE_MODEL"
     llm_budgets_json: str = ""
 
     database_url: str = ""

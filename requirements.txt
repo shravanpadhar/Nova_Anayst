@@ -3,7 +3,7 @@ fastapi==0.162.5
 pydantic==2.14.4
 pydantic-settings==2.15.0
 httpx==0.29.0
-duckdb==1.5.6
+duckdb==2.0.1
 sqlglot==30.40.0
 numpy==2.2.6
 openpyxl==3.1.5

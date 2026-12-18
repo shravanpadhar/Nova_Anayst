@@ -46,7 +46,7 @@ export default function Landing() {
               GitHub ↗
             </a>
           </div>
-          <div className="card mt-12 overflow-hidden p-4 md:p-6" aria-label="Example report preview">
+          <div className="card mt-12 overflow-hidden p-4 md:p-6" role="group" aria-label="Example report preview">
             <div className="grid gap-4 md:grid-cols-[1fr_1.3fr]">
               <ol className="space-y-2 text-sm">
                 {[
@@ -127,11 +127,11 @@ export default function Landing() {
           </p>
           <p className="mt-2">
             Demo data: Olist Brazilian E-Commerce dataset (CC BY-NC-SA 4.0). Built by Shravan ·{" "}
-            <a className="text-primary hover:underline" href="https://github.com/shravanpadhar/Nova_Anayst" rel="noopener">
+            <a className="text-primary underline underline-offset-2" href="https://github.com/shravanpadhar/Nova_Anayst" rel="noopener">
               GitHub
             </a>{" "}
             ·{" "}
-            <a className="text-primary hover:underline" href="https://www.linkedin.com/" rel="noopener">
+            <a className="text-primary underline underline-offset-2" href="https://www.linkedin.com/" rel="noopener">
               LinkedIn
             </a>
           </p>

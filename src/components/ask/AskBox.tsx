@@ -25,6 +25,7 @@ export function AskBox({
   };
   return (
     <form
+      aria-label="Ask a question"
       className="card flex flex-col gap-2 p-2"
       onSubmit={(e) => {
         e.preventDefault();

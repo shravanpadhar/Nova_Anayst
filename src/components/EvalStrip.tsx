@@ -40,7 +40,7 @@ export function EvalStrip() {
         </div>
       ))}
       <p className="text-xs text-muted sm:col-span-3">
-        Best model: {best.provider} · {best.model}. <a href="/evals" className="text-primary hover:underline">Full results →</a>
+        Best model: {best.provider} · {best.model}. <a href="/evals" className="text-primary underline underline-offset-2">Full results →</a>
       </p>
     </div>
   );

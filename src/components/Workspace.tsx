@@ -265,7 +265,7 @@ export function Workspace() {
 
   const showAskBox = tab === "Ask";
   return (
-    <div className="min-h-dvh pb-40 md:pb-8">
+    <div className="min-h-dvh pb-[calc(16rem+env(safe-area-inset-bottom))] md:pb-8">
       <TopBar right={<ModelStatusBadge lastProvider={state.lastProvider} refreshKey={statusKey} />} />
       <div className="mx-auto grid max-w-[1600px] gap-4 px-4 py-4 md:grid-cols-[280px_minmax(0,1fr)]">
         <aside aria-label="Dataset" className={`${mobile === "data" ? "block" : "hidden"} md:block`}>

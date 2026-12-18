@@ -12,7 +12,8 @@ test("landing → demo → ask a suggested question → verified report → expo
   await page.getByRole("link", { name: /Try the demo/ }).click();
   await expect(page).toHaveURL(/\/app\?ds=demo/);
   await expect(page.getByLabel("Ask a question about your data")).toHaveValue(Q);
-  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  // Scope to the question form: on mobile the bottom tab bar also has an "Ask" button.
+  await page.getByRole("form", { name: "Ask a question" }).getByRole("button", { name: "Ask", exact: true }).click();
 
   await expect(page.getByRole("article", { name: "Report" })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/numbers verified/)).toBeVisible();

@@ -10,6 +10,25 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # The project must keep running on Python 3.10. These releases (and everything after them)
+    # require Python 3.11+, so skip them until the minimum Python version is raised.
+    ignore:
+      - dependency-name: "fastapi"
+        versions: [">=0.162.6"]
+      - dependency-name: "duckdb"
+        versions: [">=2.0.0"]
+      - dependency-name: "numpy"
+        versions: [">=2.3.0"]
+      - dependency-name: "langgraph"
+        versions: [">=1.3.0"]
+      - dependency-name: "pydantic-settings"
+        versions: [">=2.16.0"]
+      - dependency-name: "langchain-core"
+        versions: [">=1.8.0"]
+      - dependency-name: "python-multipart"
+        versions: [">=0.0.33"]
+      - dependency-name: "uvicorn"
+        versions: [">=0.55.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

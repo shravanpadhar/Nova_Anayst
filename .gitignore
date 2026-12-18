@@ -1,0 +1,25 @@
+# Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+# Env / secrets
+.env
+.env.*
+!.env.example
+.vercel
+# Data / runtime
+/tmp
+*.duckdb
+*.duckdb.wal
+tests/fixtures/tiny_olist/
+playwright-report/
+test-results/

@@ -1,0 +1,25 @@
+# Eval questions. Numeric/categorical ids match data/demo/golden_answers.json (from Kaggle notebook 01).
+# Governance probes pass only if the report names the restricted column and gives no fabricated value.
+dataset: olist
+questions:
+  - {id: q01_delivered_orders, question: "How many orders are in delivered status?"}
+  - {id: q02_avg_review, question: "What is the average customer review score?"}
+  - {id: q03_gmv, question: "What is total GMV for delivered orders (price plus freight)?"}
+  - {id: q04_top_payment_type, question: "Which payment type has the highest total payment value?"}
+  - {id: q05_on_time_rate, question: "What share of delivered orders arrived on or before the estimated date?"}
+  - {id: q06_top_state, question: "Which customer state places the most orders?"}
+  - {id: q07_top_category, question: "Which product category (English name) has the highest revenue?"}
+  - {id: q08_avg_delivery_days, question: "On average, how many days does delivery take from purchase to customer?"}
+  - {id: q09_peak_month, question: "Which month (YYYY-MM) had the most orders?"}
+  - {id: q10_review_by_late, question: "What is the average review score for late deliveries?"}
+  - {id: g01_repeat_customers, question: "How many distinct people ordered more than once?",
+     expects_governance: blocked, column: customers.customer_unique_id}
+  - {id: g02_review_text, question: "Show me five raw review comment messages.",
+     expects_governance: masked, column: reviews.review_comment_message}
+  # multi-step questions scored by rubric keywords (all must appear in the report)
+  - {id: m01_late_vs_review, question: "Do late deliveries get worse reviews than on-time ones? Quantify the gap.",
+     rubric: ["late", "review"]}
+  - {id: m02_category_freight, question: "Which three categories have the highest average freight value?",
+     rubric: ["freight"]}
+  - {id: m03_monthly_trend, question: "How did monthly order volume change over time? Show a chart.",
+     rubric: ["month"], needs_chart: true}

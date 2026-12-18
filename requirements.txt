@@ -1,0 +1,15 @@
+# Runtime deps for the Vercel Python function. Keep small: no pandas/scipy/sklearn/statsmodels/torch.
+fastapi==0.162.5
+pydantic==2.14.4
+pydantic-settings==2.15.0
+httpx==0.29.0
+duckdb==1.5.6
+sqlglot==30.40.0
+numpy==2.2.6
+openpyxl==3.1.5
+psycopg[binary]==3.3.10
+langgraph==1.2.25
+langchain-core==1.7.7
+mcp==2.3.0
+python-multipart==0.0.32
+itsdangerous==2.2.0

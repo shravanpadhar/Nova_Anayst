@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 300,
+      "memory": 2048,
+      "includeFiles": "{backend/**,data/demo/**,evals/results/**}",
+      "excludeFiles": "{node_modules/**,src/**,tests/**,e2e/**,kaggle/**,docs/**,.next/**,public/**}"
+    }
+  },
+  "rewrites": [{ "source": "/api/py/(.*)", "destination": "/api/index.py" }],
+  "crons": [{ "path": "/api/cron/cleanup-blobs", "schedule": "0 2 * * *" }]
+}

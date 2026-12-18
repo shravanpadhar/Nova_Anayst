@@ -9,8 +9,11 @@ from __future__ import annotations
 import csv
 import hashlib
 import logging
+import os
 import re
 import shutil
+import threading
+import uuid
 from pathlib import Path
 
 import duckdb
@@ -45,22 +48,44 @@ def sanitize(name: str, used: set[str] | None = None) -> str:
     return s
 
 
+_demo_lock = threading.Lock()
+_DEMO_DONE = ".complete"
+
+
 def demo_dir() -> Path:
-    """Directory holding the demo Parquet files (real Kaggle data, else generated tiny_olist)."""
+    """Directory holding the demo Parquet files (real Kaggle data, else generated tiny_olist).
+
+    The synthetic demo is built once, under a lock, in a temporary folder that is renamed into place with a
+    completion marker. Concurrent first requests on a fresh server therefore wait for the build instead of
+    seeing a half-written set of tables."""
     real = Path(get_settings().demo_dir)
     if real.exists() and list(real.glob("*.parquet")):
         return real
-    fallback = get_settings().cache_root / "demo_tiny_olist"
-    if not list(fallback.glob("*.parquet")):
-        csv_dir = fallback / "csv"
-        paths = fixtures.generate(csv_dir)
-        con = duckdb.connect()
-        for table, p in paths.items():
-            out = (fallback / f"{table}.parquet").as_posix()
-            con.execute(f"COPY (SELECT * FROM read_csv_auto(?, header=true)) TO '{out}' (FORMAT parquet)",
-                        [p.as_posix()])
-        con.close()
-        shutil.rmtree(csv_dir, ignore_errors=True)
+    root = get_settings().cache_root
+    fallback = root / "demo_tiny_olist"
+    if (fallback / _DEMO_DONE).exists():
+        return fallback
+    with _demo_lock:
+        if (fallback / _DEMO_DONE).exists():
+            return fallback
+        tmp = root / f"demo_tiny_olist.tmp-{uuid.uuid4().hex[:8]}"
+        try:
+            paths = fixtures.generate(tmp / "csv")
+            con = duckdb.connect()
+            try:
+                for table, p in paths.items():
+                    out = (tmp / f"{table}.parquet").as_posix()
+                    con.execute(f"COPY (SELECT * FROM read_csv_auto(?, header=true)) TO '{out}' (FORMAT parquet)",
+                                [p.as_posix()])
+            finally:
+                con.close()
+            shutil.rmtree(tmp / "csv", ignore_errors=True)
+            (tmp / _DEMO_DONE).touch()
+            if not (fallback / _DEMO_DONE).exists():  # another process may have finished first
+                shutil.rmtree(fallback, ignore_errors=True)  # leftovers from an interrupted build
+                os.replace(tmp, fallback)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
     return fallback
 
 

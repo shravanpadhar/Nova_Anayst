@@ -1,7 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "../ui/Button";
 import { VoiceButton } from "./VoiceButton";
+
+const noopSubscribe = () => () => {};
 
 export function AskBox({
   onAsk,
@@ -19,6 +21,9 @@ export function AskBox({
   const [value, setValue] = useState(initial);
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => setValue(initial), [initial]);
+  // False in the server-rendered HTML, true once React has hydrated. Until then a click on Ask would do a native
+  // form submit (a page reload), so the button stays disabled.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const disabled = running || !!disabledReason;
   const submit = () => {
     if (!disabled && value.trim().length >= 3) onAsk(value.trim());
@@ -62,7 +67,7 @@ export function AskBox({
         <span className="text-xs text-muted" aria-live="polite">
           {running ? "Analysing…" : disabledReason ? disabledReason : questionsLeft != null ? `${questionsLeft} questions left today · Enter to send` : "Enter to send · Shift+Enter for a new line"}
         </span>
-        <Button type="submit" className="ml-auto" disabled={disabled || value.trim().length < 3}>
+        <Button type="submit" className="ml-auto" disabled={!hydrated || disabled || value.trim().length < 3}>
           {running ? "Running…" : "Ask"}
         </Button>
       </div>

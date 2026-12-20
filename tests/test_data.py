@@ -112,3 +112,22 @@ def test_cleaning_rejects_bad_cast_and_condition():
                                       Step(op="cast", table="t", column="amount", params={"type": "BLOB); DROP TABLE t; --"})])
     assert [r.get("ok") for r in rep] == [False, False]
     assert con.execute("SELECT count(*) FROM _raw.t").fetchall()[0][0] == 1
+
+
+def test_download_sends_blob_token_for_private_stores(tmp_path, monkeypatch):
+    import httpx
+    import respx
+
+    from backend.config import get_settings
+
+    monkeypatch.setenv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_test")
+    get_settings.cache_clear()
+    try:
+        url = "https://abc.private.blob.vercel-storage.com/ws/data.csv"
+        with respx.mock:
+            route = respx.get(url).mock(return_value=httpx.Response(200, content=b"a,b\n1,2\n"))
+            loader._download(url, tmp_path / "data.csv", 1000)
+        assert route.calls.last.request.headers["authorization"] == "Bearer vercel_blob_rw_test"
+        assert (tmp_path / "data.csv").read_bytes() == b"a,b\n1,2\n"
+    finally:
+        get_settings.cache_clear()

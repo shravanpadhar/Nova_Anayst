@@ -27,7 +27,8 @@ async function uploadOne(file: File, onProgress: (pct: number) => void): Promise
   try {
     const { upload } = await import("@vercel/blob/client");
     const blob = await upload(file.name, file, {
-      access: "public",
+      // Private store: files are only readable with the store token, which only the backend holds.
+      access: "private",
       handleUploadUrl: "/api/blob/upload",
       onUploadProgress: (e) => onProgress(Math.round(e.percentage)),
     });

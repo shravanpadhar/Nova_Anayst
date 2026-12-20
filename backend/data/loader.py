@@ -137,7 +137,11 @@ def _download(url: str, dest: Path, max_bytes: int) -> None:
     if ".blob.vercel-storage.com/" not in url:
         raise NovaError("UPLOAD_INVALID", "Files must come from this app's Vercel Blob store.")
     size = 0
-    with httpx.stream("GET", url, timeout=60, follow_redirects=True) as r:
+    # Private Blob stores only serve files with the store's read-write token (httpx drops the header on
+    # cross-origin redirects, and the host check above keeps it on Vercel Blob).
+    token = get_settings().blob_read_write_token
+    headers = {"authorization": f"Bearer {token}"} if token else {}
+    with httpx.stream("GET", url, headers=headers, timeout=60, follow_redirects=True) as r:
         if r.status_code != 200:
             raise NovaError("UPLOAD_INVALID", f"Could not download the uploaded file (HTTP {r.status_code}).")
         with dest.open("wb") as f:

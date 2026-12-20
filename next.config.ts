@@ -8,7 +8,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  `connect-src 'self' https://*.blob.vercel-storage.com https://blob.vercel-storage.com${isDev ? " ws: http://127.0.0.1:8000" : ""}`,
+  `connect-src 'self' https://vercel.com/api/blob/ https://*.blob.vercel-storage.com https://blob.vercel-storage.com${isDev ? " ws: http://127.0.0.1:8000" : ""}`,
   "media-src 'self' blob:",
   "frame-ancestors 'none'",
   "base-uri 'self'",

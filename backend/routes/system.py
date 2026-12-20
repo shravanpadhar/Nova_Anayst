@@ -22,7 +22,7 @@ VERSION = "2.0.0"
 
 @router.get("/health")
 def health():
-    return {"status": "ok", "version": VERSION, "db": "ok" if pool.enabled() else "disabled",
+    return {"status": "ok", "version": VERSION, "db": pool.check(),
             "providers": [n for n, p in PROVIDERS.items() if p.api_key()],
             "demo_data": "synthetic" if loader.demo_is_synthetic() else "olist"}
 

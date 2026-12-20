@@ -49,7 +49,7 @@ def _db_safe(fn):
         try:
             return fn(*a, db=True, **kw)
         except Exception as e:  # pragma: no cover - needs a real DB
-            log.warning("DB_UNAVAILABLE in %s: %s", fn.__name__, type(e).__name__)
+            log.warning("DB_UNAVAILABLE in %s: %s: %s", fn.__name__, type(e).__name__, str(e).splitlines()[0][:200] if str(e) else "")
             return fn(*a, db=False, **kw)
 
     wrapper.__name__ = fn.__name__
